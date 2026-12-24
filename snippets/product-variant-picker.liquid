@@ -8,7 +8,17 @@
   Usage:
   {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
 {% endcomment %}
-{%- unless product.has_only_default_variant -%}
+{%- liquid
+  comment
+    Also hide the picker when the only variant is an unnamed "Default Title" under a renamed option
+    (e.g. "Accessory size: Default Title"), which has_only_default_variant does not catch.
+  endcomment
+  assign hide_variant_picker = product.has_only_default_variant
+  if product.variants.size == 1 and product.variants.first.title == 'Default Title'
+    assign hide_variant_picker = true
+  endif
+-%}
+{%- unless hide_variant_picker -%}
   <variant-selects
     id="variant-selects-{{ section.id }}"
     data-section="{{ section.id }}"

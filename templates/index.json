@@ -19,6 +19,13 @@
             "heading_size": "hxxl"
           }
         },
+        "subline": {
+          "type": "text",
+          "settings": {
+            "text": "Custom trophies, medals and mementos. Made in Bangalore, delivered across India.",
+            "text_style": "subtitle"
+          }
+        },
         "button": {
           "type": "buttons",
           "settings": {
@@ -39,6 +46,7 @@
       },
       "block_order": [
         "heading",
+        "subline",
         "button"
       ],
       "custom_css": [],

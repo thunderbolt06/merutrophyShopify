@@ -83,7 +83,9 @@
         {% if video %}
           <video
             class="ai-video-{{ ai_gen_id }}"
-            {% if block.settings.autoplay %}autoplay{% endif %}
+            {% if block.settings.autoplay %}data-lazy-autoplay{% endif %}
+            preload="none"
+            {% if video.preview_image %}poster="{{ video.preview_image | image_url: width: 720 }}"{% endif %}
             {% if block.settings.loop %}loop{% endif %}
             {% if block.settings.muted %}muted{% endif %}
             {% if block.settings.controls %}controls{% endif %}
@@ -103,6 +105,34 @@
     </div>
   {% endfor %}
 </div>
+
+{%- comment -%}
+  Videos used to autoplay on page load, pulling ~11 MB before the visitor scrolled to them.
+  They now download and play only when scrolled into view, and pause when scrolled away.
+{%- endcomment -%}
+<script>
+  (function () {
+    var vids = document.querySelectorAll('.ai-video-{{ ai_gen_id }}[data-lazy-autoplay]');
+    if (!vids.length) return;
+    if (!('IntersectionObserver' in window)) {
+      vids.forEach(function (v) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          v.muted = true;
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        } else if (!v.paused) {
+          v.pause();
+        }
+      });
+    }, { rootMargin: '200px 0px', threshold: 0.1 });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
+</script>
 
 {% schema %}
 {

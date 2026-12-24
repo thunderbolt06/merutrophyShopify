@@ -15,18 +15,70 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- liquid
+      comment
+        SEO title + description with sensible fallbacks. The home page title/description
+        are set here because the store-level ones were generic ("Meru Trophy").
+      endcomment
+      assign seo_title = page_title
+      assign seo_description = page_description
+      if request.page_type == 'index'
+        assign seo_title = 'Meru Trophy | Custom Trophies, Medals & Mementos in Bangalore'
+        assign seo_description = 'Custom trophies, medals, crystal awards and wooden mementos from Meru Trophy, Bangalore. Custom engraving, bulk pricing, 2 day delivery in Bengaluru and shipping across India.'
+      elsif seo_description == blank
+        if request.page_type == 'product'
+          assign seo_description = 'Buy ' | append: product.title
+          if product.type != blank
+            assign seo_type_label = product.type | replace: '-', ' '
+            assign seo_description = seo_description | append: ' (' | append: seo_type_label | append: ')'
+          endif
+          assign seo_description = seo_description | append: ' from Meru Trophy, Bangalore. Custom engraving and logo printing, bulk order pricing, 2 day delivery in Bengaluru and shipping across India.'
+        elsif request.page_type == 'page'
+          assign seo_description = page.title | append: ' by Meru Trophy, Bangalore. Custom trophies, medals and mementos with engraving, bulk pricing and delivery across India. Enquire on WhatsApp for a quick quote.'
+        elsif request.page_type == 'blog'
+          assign seo_description = blog.title | append: ': guides, price pointers and ideas for trophies, medals and awards from Meru Trophy, Bangalore.'
+        elsif request.page_type == 'collection'
+          assign seo_description = 'Shop ' | append: collection.title | append: ' at Meru Trophy, Bangalore. Custom engraving, bulk pricing and delivery across India.'
+        endif
+      endif
+    -%}
     <title>
-      {{ page_title }}
+      {{ seo_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- unless seo_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
 
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
+    {% if seo_description != blank %}
+      <meta name="description" content="{{ seo_description | escape }}">
     {% endif %}
 
-    {% render 'meta-tags' %}
+    {% render 'meta-tags', seo_title: seo_title, seo_description: seo_description %}
+
+    {%- if request.page_type == 'product' or request.page_type == 'collection' -%}
+      {%- liquid
+        if request.page_type == 'product'
+          assign bc_collection = collection | default: product.collections.first
+        else
+          assign bc_collection = collection
+        endif
+      -%}
+      <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ shop.url | json }} }
+            {%- if bc_collection -%}
+              ,{ "@type": "ListItem", "position": 2, "name": {{ bc_collection.title | json }}, "item": {{ shop.url | append: bc_collection.url | json }} }
+            {%- endif -%}
+            {%- if request.page_type == 'product' -%}
+              ,{ "@type": "ListItem", "position": {% if bc_collection %}3{% else %}2{% endif %}, "name": {{ product.title | json }}, "item": {{ shop.url | append: product.url | json }} }
+            {%- endif -%}
+          ]
+        }
+      </script>
+    {%- endif -%}
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-11473371706"></script>
     <script>
@@ -336,25 +388,25 @@
 {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "Store"],
-  "@id": "https://merutrophy.in/#business",
+  "@id": "https://www.merutrophy.in/#business",
  
   "name": "Meru Trophy",
   "legalName": "Meru Trophy",
   "description": "Premium trophy manufacturer and award supplier in Bengaluru. Specialising in crystal trophies, corporate awards, customised medals, wooden mementos, metal sports trophies, fibre trophies and acrylic trophies. Custom engraving available. Pan India delivery.",
  
-  "url": "https://merutrophy.in",
+  "url": "https://www.merutrophy.in",
  
   "logo": {
     "@type": "ImageObject",
-    "url": "https://merutrophy.in/cdn/shop/files/Meru_New_Logo_1.jpg?v=1724007412",
+    "url": "https://www.merutrophy.in/cdn/shop/files/Meru_New_Logo_1.jpg?v=1724007412",
     "width": 600,
     "height": 600
   },
  
   "image": [
-    "https://merutrophy.in/cdn/shop/files/Meru_New_Logo_1.jpg?v=1724007412",
-    "https://merutrophy.in/cdn/shop/collections/crystals.png?v=1724133875",
-    "https://merutrophy.in/cdn/shop/files/IMG20240422121417.jpg?v=1724008103"
+    "https://www.merutrophy.in/cdn/shop/files/Meru_New_Logo_1.jpg?v=1724007412",
+    "https://www.merutrophy.in/cdn/shop/collections/crystals.png?v=1724133875",
+    "https://www.merutrophy.in/cdn/shop/files/IMG20240422121417.jpg?v=1724008103"
   ],
  
   "address": {
@@ -430,7 +482,6 @@
     }
   ],
  
-  "servesCuisine": null,
  
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
@@ -439,42 +490,42 @@
       {
         "@type": "OfferCatalog",
         "name": "Crystal Trophies",
-        "url": "https://merutrophy.in/collections/crystal-trophies"
+        "url": "https://www.merutrophy.in/collections/crystal-trophies"
       },
       {
         "@type": "OfferCatalog",
         "name": "Corporate and College Premium Trophies",
-        "url": "https://merutrophy.in/collections/corporate-and-college-premium-trophies"
+        "url": "https://www.merutrophy.in/collections/corporate-and-college-premium-trophies"
       },
       {
         "@type": "OfferCatalog",
         "name": "Medals",
-        "url": "https://merutrophy.in/collections/medals"
+        "url": "https://www.merutrophy.in/collections/medals"
       },
       {
         "@type": "OfferCatalog",
         "name": "Customised Medals",
-        "url": "https://merutrophy.in/collections/customised-medals"
+        "url": "https://www.merutrophy.in/collections/customised-medals"
       },
       {
         "@type": "OfferCatalog",
         "name": "Wooden Mementos",
-        "url": "https://merutrophy.in/collections/wooden-mementos"
+        "url": "https://www.merutrophy.in/collections/wooden-mementos"
       },
       {
         "@type": "OfferCatalog",
         "name": "Metal Sports Trophies",
-        "url": "https://merutrophy.in/collections/metal-sports-trophies"
+        "url": "https://www.merutrophy.in/collections/metal-sports-trophies"
       },
       {
         "@type": "OfferCatalog",
         "name": "Fibre Trophies",
-        "url": "https://merutrophy.in/collections/fibre-trophies"
+        "url": "https://www.merutrophy.in/collections/fibre-trophies"
       },
       {
         "@type": "OfferCatalog",
         "name": "Acrylic Trophies",
-        "url": "https://merutrophy.in/collections/acrylic-trophies"
+        "url": "https://www.merutrophy.in/collections/acrylic-trophies"
       }
     ]
   },

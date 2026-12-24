@@ -296,6 +296,8 @@
     </nav>
 
     <div id="cs-detail-root">
+      {%- comment -%} Server-rendered H1 so crawlers that do not run JS still get a heading; JS replaces this block. {%- endcomment -%}
+      <h1 class="cs-detail__title">{{ page.title | escape }}</h1>
       <div class="cs-detail__loading">Loading case study…</div>
     </div>
   </div>

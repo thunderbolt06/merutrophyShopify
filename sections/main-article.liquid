@@ -81,7 +81,8 @@
           class="article-template__content page-width page-width--narrow rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
           {{ block.shopify_attributes }}
         >
-          {{ article.content }}
+          {%- comment -%} The article title is the page H1; demote any H1 pasted into the body. {%- endcomment -%}
+          {{ article.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}
         </div>
 
       {%- when 'share' -%}
