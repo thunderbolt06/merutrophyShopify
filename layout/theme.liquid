@@ -51,7 +51,7 @@
     </title>
 
     {% if seo_description != blank %}
-      <meta name="description" content="{{ seo_description | escape }}">
+      <meta name="description" content="{{ seo_description | escape_once }}">
     {% endif %}
 
     {% render 'meta-tags', seo_title: seo_title, seo_description: seo_description %}
