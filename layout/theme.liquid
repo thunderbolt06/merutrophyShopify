@@ -34,7 +34,8 @@
           endif
           assign seo_description = seo_description | append: ' from Meru Trophy, Bangalore. Custom engraving and logo printing, bulk order pricing, 2 day delivery in Bengaluru and shipping across India.'
         elsif request.page_type == 'page'
-          assign seo_description = page.title | append: ' by Meru Trophy, Bangalore. Custom trophies, medals and mementos with engraving, bulk pricing and delivery across India. Enquire on WhatsApp for a quick quote.'
+          assign seo_page_label = page.title | split: ' | ' | first
+          assign seo_description = seo_page_label | append: '. Meru Trophy, Bangalore makes custom trophies, medals and mementos with engraving, bulk pricing and delivery across India. Enquire on WhatsApp for a quick quote.'
         elsif request.page_type == 'blog'
           assign seo_description = blog.title | append: ': guides, price pointers and ideas for trophies, medals and awards from Meru Trophy, Bangalore.'
         elsif request.page_type == 'collection'
@@ -58,7 +59,18 @@
     {%- if request.page_type == 'product' or request.page_type == 'collection' -%}
       {%- liquid
         if request.page_type == 'product'
-          assign bc_collection = collection | default: product.collections.first
+          assign bc_collection = collection
+          if bc_collection == blank
+            for c in product.collections
+              unless c.handle == 'first-collection' or c.handle == 'new-arrivals' or c.handle == 'frontpage'
+                assign bc_collection = c
+                break
+              endunless
+            endfor
+          endif
+          if bc_collection == blank
+            assign bc_collection = product.collections.first
+          endif
         else
           assign bc_collection = collection
         endif
