@@ -43,6 +43,8 @@
         endif
       endif
     -%}
+    {%- comment -%} Some SEO descriptions were saved with HTML-encoded ampersands; normalise before output. {%- endcomment -%}
+    {%- assign seo_description = seo_description | replace: '&amp;amp;', '&' | replace: '&amp;', '&' -%}
     <title>
       {{ seo_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
