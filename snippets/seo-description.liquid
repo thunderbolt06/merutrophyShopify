@@ -1,0 +1,60 @@
+{%- comment -%}
+  Prints a meta description that fits search results: 110 to 160 characters, plain text,
+  HTML-escaped once.
+    - longer text is cut at the last full sentence that fits, otherwise at a word
+    - shorter text gets a short line about what Meru Trophy offers
+
+  Params:
+    text: the description to fit
+{%- endcomment -%}
+{%- liquid
+  assign d = text | replace: '&amp;amp;', '&' | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&nbsp;', ' ' | replace: '&lt;', '<' | replace: '&gt;', '>' | strip_html
+  assign d = d | newline_to_br | replace: '<br />', ' ' | strip_newlines | replace: '    ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | strip
+
+  if d.size > 160
+    assign fit = ''
+    assign sentences = d | split: '. '
+    for sentence in sentences
+      if fit == ''
+        assign candidate = sentence
+      else
+        assign candidate = fit | append: '. ' | append: sentence
+      endif
+      if candidate.size > 158
+        break
+      endif
+      assign fit = candidate
+    endfor
+
+    if fit.size >= 110
+      assign d = fit | append: '.'
+    else
+      assign cut = d | slice: 0, 156
+      assign last_word = cut | split: ' ' | last
+      assign keep = cut.size | minus: last_word.size | minus: 1
+      assign d = cut | slice: 0, keep | strip
+      assign last_char = d | slice: -1, 1
+      if ',;:-–—|&.' contains last_char
+        assign keep = d.size | minus: 1
+        assign d = d | slice: 0, keep | strip
+      endif
+      assign d = d | append: '...'
+    endif
+  elsif d.size > 0 and d.size < 110
+    assign last_char = d | slice: -1, 1
+    unless '.!?' contains last_char
+      assign d = d | append: '.'
+    endunless
+    if d.size < 62
+      assign d = d | append: ' From Meru Trophy, Bangalore, with custom branding, bulk pricing and delivery across India.'
+    endif
+    if d.size < 110
+      assign d = d | append: ' Bulk pricing and delivery across India.'
+    endif
+    if d.size < 110
+      assign d = d | append: ' WhatsApp us for a quick quote.'
+    endif
+  endif
+
+  echo d | escape
+-%}

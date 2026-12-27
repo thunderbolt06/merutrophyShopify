@@ -307,7 +307,11 @@
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "{{ page.title | escape }}",
+  "headline": {{ page.title | json }},
+  "datePublished": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "dateModified": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "author": { "@type": "Organization", "name": "Meru Trophy", "url": "{{ shop.url }}" },
+  "mainEntityOfPage": {{ shop.url | append: page.url | json }},
   "publisher": { "@type": "Organization", "name": "Meru Trophy", "url": "{{ shop.url }}" }
 }
 </script>
@@ -415,7 +419,7 @@
               '<div class="cs-detail__quickfact"><div class="cs-detail__quickfact-label">Year</div><div class="cs-detail__quickfact-value">' + esc(s.event_year || '—') + '</div></div>' +
             '</div>' +
             '<div class="cs-detail__hero-cta">' +
-              '<a class="button button--primary" href="https://wa.me/917892207252?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20similar%20trophy." target="_blank" rel="noopener">Get a similar trophy on WhatsApp</a>' +
+              '<a class="button button--primary" href="https://api.whatsapp.com/send/?phone=917892207252&amp;text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20similar%20trophy." target="_blank" rel="noopener">Get a similar trophy on WhatsApp</a>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -504,7 +508,7 @@
           '<h2 class="h2">Want a trophy that owns the room like this one?</h2>' +
           '<p>We design custom statues, crystal awards and bespoke recognition pieces around your brand. Free concept sketch within 24 hours.</p>' +
           '<div class="cs-detail__bigcta__actions">' +
-            '<a class="button button--secondary" href="https://wa.me/917892207252" target="_blank" rel="noopener">WhatsApp</a>' +
+            '<a class="button button--secondary" href="https://api.whatsapp.com/send/?phone=917892207252" target="_blank" rel="noopener">WhatsApp</a>' +
             '<a class="button button--secondary" href="/pages/case-studies">More case studies →</a>' +
           '</div>' +
         '</section>';
@@ -543,6 +547,9 @@
         'about': s.event,
         'image': photos.map(function (p) { return p.src; }).filter(Boolean),
         'description': s.subtitle || s.tagline,
+        'datePublished': {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+        'dateModified': {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+        'author': { '@type': 'Organization', 'name': 'Meru Trophy', 'url': window.location.origin },
         'publisher': { '@type': 'Organization', 'name': 'Meru Trophy', 'url': window.location.origin },
         'mentions': [{ '@type': 'Organization', 'name': s.client }],
         'contentLocation': s.location ? { '@type': 'Place', 'name': s.location } : undefined
@@ -593,7 +600,7 @@
     fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (data) {
       var s = (data.studies || []).filter(function (x) { return x.slug === SLUG; })[0];
       if (!s) {
-        root.innerHTML = '<div class="cs-detail__error">No case study found for this page. Make sure the entry in <code>case-studies-data.json</code> has <code>slug: "' + esc(SLUG) + '"</code>.</div>';
+        root.innerHTML = '<h1 class="cs-detail__title">' + esc(crumb.textContent) + '</h1><div class="cs-detail__error">The full story for this project is coming soon. <a href="/pages/case-studies">See our other case studies</a></div>';
         return;
       }
       render(s);

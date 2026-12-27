@@ -143,7 +143,7 @@
 
     <header class="hto__hero">
       <span class="hto__eyebrow">{{ section.settings.eyebrow | default: 'How to Order' }}</span>
-      <h1 class="hto__title h0">{{ section.settings.heading | default: 'From idea to <em>delivered trophy</em> — in 9 simple steps' }}</h1>
+      <h1 class="hto__title h0">{{ section.settings.heading | default: 'From idea to <em>delivered trophy</em> — in 9 simple steps' | remove: '<h1>' | remove: '</h1>' }}</h1>
       <p class="hto__sub">{{ section.settings.subheading | default: 'Whether you need a single bespoke statue or 500 medals for sports day, here is exactly how we work — transparent, fast, and built for India-wide delivery.' }}</p>
 
       <div class="hto__chips">
@@ -154,7 +154,7 @@
       </div>
 
       <div class="hto__hero-cta">
-        <a href="https://wa.me/{{ mt_wa }}?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20to%20order..." target="_blank" rel="noopener" class="button button--primary">WhatsApp to Start</a>
+        <a href="https://api.whatsapp.com/send/?phone={{ mt_wa }}&amp;text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20to%20order..." target="_blank" rel="noopener" class="button button--primary">WhatsApp to Start</a>
         <a href="/pages/contact" class="button button--secondary">Get a Custom Quote</a>
       </div>
     </header>
@@ -247,7 +247,7 @@
       <h2 class="h2">Ready to place your order?</h2>
       <p>Most quotes go out within an hour. Bespoke design previews in 24 hours. Same-day pickup in Bangalore.</p>
       <div class="hto__bottom-cta__actions">
-        <a class="button button--primary" href="https://wa.me/{{ mt_wa }}?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote." target="_blank" rel="noopener">WhatsApp Now</a>
+        <a class="button button--primary" href="https://api.whatsapp.com/send/?phone={{ mt_wa }}&amp;text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote." target="_blank" rel="noopener">WhatsApp Now</a>
         <a class="button button--secondary" href="/pages/contact">Email / Quote Form</a>
       </div>
     </section>

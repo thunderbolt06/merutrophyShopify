@@ -150,7 +150,7 @@
       <h3>Most orders go from enquiry to delivery in under a week.</h3>
       <p>Tell us about your event and we will share a quote, design preview and timeline — typically within an hour.</p>
       <div class="htoc__cta__actions">
-        <a href="https://wa.me/{{ mt_wa }}?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20to%20order..." target="_blank" rel="noopener" class="button button--primary">WhatsApp to Start</a>
+        <a href="https://api.whatsapp.com/send/?phone={{ mt_wa }}&amp;text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20to%20order..." target="_blank" rel="noopener" class="button button--primary">WhatsApp to Start</a>
         <a href="/pages/contact" class="button button--secondary">Get a Quote</a>
       </div>
       <a class="htoc__cta__detail-link" href="{{ section.settings.detail_link | default: '/pages/howtoorder' }}">{{ section.settings.detail_label | default: 'See the full 9-step process' }}</a>

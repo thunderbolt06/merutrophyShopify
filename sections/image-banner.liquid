@@ -124,6 +124,8 @@
               assign banner_heading_tag = 'h2'
               if request.page_type == 'index' and section.index == 1
                 assign banner_heading_tag = 'h1'
+              elsif template.suffix == 'gifting' and section.index == 1
+                assign banner_heading_tag = 'h1'
               endif
             -%}
             <{{ banner_heading_tag }}

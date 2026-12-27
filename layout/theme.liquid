@@ -40,20 +40,55 @@
           assign seo_description = blog.title | append: ': guides, price pointers and ideas for trophies, medals and awards from Meru Trophy, Bangalore.'
         elsif request.page_type == 'collection'
           assign seo_description = 'Shop ' | append: collection.title | append: ' at Meru Trophy, Bangalore. Custom engraving, bulk pricing and delivery across India.'
+        elsif request.page_type == 'list-collections'
+          assign seo_description = 'Browse every trophy, medal, memento and gift collection from Meru Trophy, Bangalore. Custom engraving, bulk pricing and delivery across India.'
+        elsif request.page_type == 'cart'
+          assign seo_description = 'Review the trophies, medals and gifts in your Meru Trophy cart, then place your order online or send the list to our Bangalore team for a bulk quote.'
+        elsif request.page_type == 'policy'
+          assign seo_description = page_title | append: ' for orders placed with Meru Trophy, Bangalore, covering trophies, medals, mementos and corporate gifts delivered across India.'
         endif
       endif
+
+      comment
+        Drop a brand name that was cut off when the title was saved (for example "... | Meru Trop").
+      endcomment
+      assign seo_title_parts = seo_title | split: ' | '
+      if seo_title_parts.size > 1
+        assign seo_title_tail = seo_title_parts | last | strip
+        assign seo_brand_start = shop.name | slice: 0, seo_title_tail.size
+        if seo_title_tail != shop.name and seo_title_tail == seo_brand_start
+          assign seo_tail_full = ' | ' | append: seo_title_tail
+          assign seo_title = seo_title | strip | remove_last: seo_tail_full | strip
+        endif
+      endif
+
+      comment
+        Full title: keep or add the brand only while the whole title stays within 70 characters.
+      endcomment
+      assign seo_brand_tail = ' | ' | append: shop.name
+      if seo_title.size > 70 and seo_title contains seo_brand_tail
+        assign seo_title = seo_title | remove_last: seo_brand_tail | strip
+      endif
+      assign seo_title_full = seo_title
+      if current_tags
+        assign seo_tag_list = current_tags | join: ', '
+        assign seo_title_full = seo_title_full | append: ' – tagged "' | append: seo_tag_list | append: '"'
+      endif
+      if current_page != 1
+        assign seo_title_full = seo_title_full | append: ' – Page ' | append: current_page
+      endif
+      unless seo_title contains shop.name
+        assign seo_title_branded = seo_title_full | append: ' – ' | append: shop.name
+        if seo_title_branded.size <= 70
+          assign seo_title_full = seo_title_branded
+        endif
+      endunless
     -%}
-    {%- comment -%} Some SEO descriptions were saved with HTML-encoded ampersands; normalise before output. {%- endcomment -%}
-    {%- assign seo_description = seo_description | replace: '&amp;amp;', '&' | replace: '&amp;', '&' -%}
-    <title>
-      {{ seo_title }}
-      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
-      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless seo_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
-    </title>
+    {%- capture seo_description -%}{% render 'seo-description', text: seo_description %}{%- endcapture -%}
+    <title>{{ seo_title_full }}</title>
 
     {% if seo_description != blank %}
-      <meta name="description" content="{{ seo_description | escape_once }}">
+      <meta name="description" content="{{ seo_description }}">
     {% endif %}
 
     {% render 'meta-tags', seo_title: seo_title, seo_description: seo_description %}
@@ -797,7 +832,7 @@ function gtag_report_conversion(url) {
 
     {%- capture mt_wa -%}{% render 'contact-number', format: 'wa' %}{%- endcapture -%}
     <a
-      href="https://wa.me/{{ mt_wa }}?text=Hi"
+      href="https://api.whatsapp.com/send/?phone={{ mt_wa }}&amp;text=Hi"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

@@ -151,13 +151,13 @@
     <header class="cs-hero">
       <span class="cs-hero__eyebrow">{{ section.settings.eyebrow | default: 'Case Studies' }}</span>
       <h1 class="cs-hero__title h0">
-        {{ section.settings.heading | default: 'Award shows. Milestones. <em>Meru moments.</em>' }}
+        {{ section.settings.heading | default: 'Award shows. Milestones. <em>Meru moments.</em>' | remove: '<h1>' | remove: '</h1>' }}
       </h1>
       <p class="cs-hero__sub">
         {{ section.settings.subheading | default: 'Selected client work — from broadcast TV award nights to corporate milestones and college tournaments. Each trophy is custom-designed around the brand and the moment.' }}
       </p>
       <div class="cs-hero__cta">
-        <a href="{{ section.settings.cta_primary_link | default: 'https://wa.me/917892207252?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote.' }}" class="button button--primary">
+        <a href="{{ section.settings.cta_primary_link | default: 'https://api.whatsapp.com/send/?phone=917892207252&text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote.' }}" class="button button--primary">
           {{ section.settings.cta_primary_label | default: 'Start Your Project' }}
         </a>
         <a href="{{ section.settings.cta_secondary_link | default: '/pages/brands' }}" class="button button--secondary">
@@ -170,14 +170,30 @@
       <button class="cs-filter" type="button" data-cat="all" aria-pressed="true">All</button>
     </div>
 
-    <div class="cs-grid" id="cs-grid"></div>
+    {%- comment -%}
+      Plain links to every case study so crawlers and visitors without JavaScript can reach them.
+      The script below replaces these with full cards. A study listed here whose page does not
+      exist yet is left out of the grid instead of linking to a 404. Add new slugs to cs_slugs.
+    {%- endcomment -%}
+    {%- assign cs_slugs = 'guruvandana-school-trophy-2026,suman-tv-karnataka-sumana-sadhaka,sobha-sales-toppers-fy25-26,udaan-excellence-awards-apr-2026,bangalore-sawta-guru-kunami-2026,sbi-life-ld-meet-2025-26,oxford-college-of-law-target-60-2026,achiever-cricket-academy-2026,edappayil-family-meet-2026,govt-high-school-arsikere-alumni-2026,kle-degree-college-sports-meet-2025-26,imc-choir-harmonix-2026,basaveshwaraswami-seva-samiti-2026,the-office-challenge-2026,msqccw-quality-youth-summit-2026,walk-for-aarogya-2025,kpl-s-2025,bharat-value-champion-fy26,hdfc-bank-highest-sk-nop-march26,adas-b2b-test-q4-2025-26,laguna-parivar-milan-20-years,thalapathy-cm-cup-2026,desai-company-best-service-performer-karnataka-q1-fy27,govt-dharmapuri-medical-college-convocation-medals-2026,weekenders-united-trophy-2026,trei-football-cup-2026,younicorn-q1-awards-2026,medoerve-milestone-2026,sims-graduation-2025,gdch-mumbai-graduation-2026,bajaj-finance-elite-partner-2026,rpmg-appreciation-2026,hkbk-college-engineering-echo-2026,btm-toastmasters-2026,equitas-super-star-contest-apr-2026,designgate-premier-league-2026,om-sai-odia-trust-osot-2026,national-seminar-uav-siati-csirnal-2026,sae-india-aerocon-2026' | split: ',' -%}
+    {%- assign cs_missing = '' -%}
+    <div class="cs-grid" id="cs-grid">
+      {%- for slug in cs_slugs -%}
+        {%- assign cs_page = pages[slug] -%}
+        {%- if cs_page.title != blank -%}
+          <a class="cs-card is-visible" href="{{ cs_page.url }}"><div class="cs-card__body"><h3 class="cs-card__title">{{ cs_page.title | escape }}</h3><span class="cs-card__cta">Read the case study</span></div></a>
+        {%- else -%}
+          {%- assign cs_missing = cs_missing | append: slug | append: ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
     <div class="cs-empty" id="cs-empty" hidden>No case studies match.</div>
 
     <section class="cs-bottom-cta">
       <h2 class="h2">Have a brand moment to award?</h2>
       <p>From a single bespoke statue to a 500-medal sports day — we design, manufacture and deliver across India. Free concept preview within 24 hours.</p>
       <div class="cs-bottom-cta__actions">
-        <a href="https://wa.me/917892207252" target="_blank" rel="noopener" class="button button--secondary">WhatsApp Us</a>
+        <a href="https://api.whatsapp.com/send/?phone=917892207252" target="_blank" rel="noopener" class="button button--secondary">WhatsApp Us</a>
         <a href="/pages/contact" class="button button--secondary">Get a Quote</a>
       </div>
     </section>
@@ -303,7 +319,8 @@
     }
 
     fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (data) {
-      STATE.studies = data.studies || [];
+      var missing = {{ cs_missing | split: ',' | json }};
+      STATE.studies = (data.studies || []).filter(function (s) { return missing.indexOf(s.slug) === -1; });
       buildFilters(STATE.studies);
       render();
     }).catch(function () {
@@ -323,7 +340,7 @@
     { "type": "richtext", "id": "heading", "label": "Heading", "default": "<h1>Award shows. Milestones. <em>Meru moments.</em></h1>" },
     { "type": "textarea", "id": "subheading", "label": "Subheading" },
     { "type": "text", "id": "cta_primary_label", "label": "Primary CTA label", "default": "Start Your Project" },
-    { "type": "text", "id": "cta_primary_link", "label": "Primary CTA link", "default": "https://wa.me/917892207252?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote." },
+    { "type": "text", "id": "cta_primary_link", "label": "Primary CTA link", "default": "https://api.whatsapp.com/send/?phone=917892207252&text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote." },
     { "type": "text", "id": "cta_secondary_label", "label": "Secondary CTA label", "default": "View All Brands" },
     { "type": "text", "id": "cta_secondary_link", "label": "Secondary CTA link", "default": "/pages/brands" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },

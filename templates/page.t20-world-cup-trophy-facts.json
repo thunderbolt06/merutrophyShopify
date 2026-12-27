@@ -20,7 +20,7 @@
         "secondary_cta_url": "/pages/cricket-tournament-trophy-combo",
         "breadcrumb_label": "t20 world cup trophy",
         "faq_heading": "Frequently asked questions",
-        "schema_type": "none",
+        "schema_type": "Article",
         "schema_name": "t20 world cup trophy",
         "color_scheme": "scheme-1"
       },

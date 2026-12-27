@@ -30,7 +30,7 @@
           "type": "buttons",
           "settings": {
             "button_label_1": "Whatsapp Now",
-            "button_link_1": "https://wa.me/+917892207252?text=Hi",
+            "button_link_1": "https://api.whatsapp.com/send/?phone=917892207252&text=Hi",
             "button_style_secondary_1": false,
             "button_label_2": "",
             "button_link_2": "",

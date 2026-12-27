@@ -31,7 +31,7 @@
             "button_link": "tel:+917892255078",
             "button_style_secondary": false,
             "button_label_2": "WhatsApp Now",
-            "button_link_2": "https://wa.me/+917892255078?text=Hi%2C%20I%27m%20interested%20in%20Artisanal%20Mementos",
+            "button_link_2": "https://api.whatsapp.com/send/?phone=917892255078&text=Hi%2C%20I%27m%20interested%20in%20Artisanal%20Mementos",
             "button_style_secondary_2": true
           }
         }
@@ -334,7 +334,7 @@
             "button_link": "tel:+917892255078",
             "button_style_secondary": false,
             "button_label_2": "WhatsApp Now",
-            "button_link_2": "https://wa.me/+917892255078?text=Hi%2C%20I%27m%20interested%20in%20Artisanal%20Mementos",
+            "button_link_2": "https://api.whatsapp.com/send/?phone=917892255078&text=Hi%2C%20I%27m%20interested%20in%20Artisanal%20Mementos",
             "button_style_secondary_2": true
           }
         }

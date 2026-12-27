@@ -24,7 +24,7 @@
 
   assign primary_url = section.settings.primary_cta_url
   if primary_url == blank
-    assign primary_url = 'https://wa.me/' | append: wa_number
+    assign primary_url = 'https://api.whatsapp.com/send/?phone=' | append: wa_number
   endif
 
   assign feature_blocks = section.blocks | where: 'type', 'feature'
@@ -432,7 +432,7 @@
             <div class="feed-contact__lines">
               <div class="feed-contact__line">
                 <svg class="feed-contact__ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <a href="https://wa.me/{{ phone_tel | remove: '+' }}" target="_blank" rel="noopener">{{ phone_display }}</a>{% if phone2_display != blank %} &nbsp;·&nbsp; <a href="https://wa.me/{{ phone2_tel | remove: '+' }}" target="_blank" rel="noopener">{{ phone2_display }}</a>{% endif %}
+                <a href="https://api.whatsapp.com/send/?phone={{ phone_tel | remove: '+' }}" target="_blank" rel="noopener">{{ phone_display }}</a>{% if phone2_display != blank %} &nbsp;·&nbsp; <a href="https://api.whatsapp.com/send/?phone={{ phone2_tel | remove: '+' }}" target="_blank" rel="noopener">{{ phone2_display }}</a>{% endif %}
               </div>
               <div class="feed-contact__line">
                 <svg class="feed-contact__ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -484,6 +484,48 @@
 </script>
 {%- endif -%}
 
+{%- comment -%}
+  Structured data image: a real product from the page's own range. Uses the page's
+  related collection when it has one, otherwise the collection that matches its topic.
+{%- endcomment -%}
+{%- liquid
+  assign schema_collection = blank
+  for block in section.blocks
+    if block.type == 'related_collection'
+      assign schema_collection = collections[block.settings.collection]
+      break
+    endif
+  endfor
+  if schema_collection == blank or schema_collection.products.size == 0
+    assign h = page.handle
+    assign schema_handle = 'metal-sports-trophies'
+    if h contains 'medal'
+      assign schema_handle = 'medals'
+    elsif h contains 'acrylic'
+      assign schema_handle = 'acrylic-trophies'
+    elsif h contains 'crystal'
+      assign schema_handle = 'crystal-trophies'
+    elsif h contains 'fibre'
+      assign schema_handle = 'fibre-trophies'
+    elsif h contains 'wooden' or h contains 'memento' or h contains 'shield' or h contains 'plaque'
+      assign schema_handle = 'wooden-mementos'
+    elsif h contains 'corporate' or h contains 'employee' or h contains 'award-night' or h contains 'long-service' or h contains 'startup' or h contains 'recognition' or h contains 'appreciation' or h contains 'conference'
+      assign schema_handle = 'corporate-and-college-premium-trophies'
+    endif
+    assign schema_collection = collections[schema_handle]
+  endif
+  assign schema_image = blank
+  if page.handle == 'classic-medal' and images['classic-medal-hero.jpg'] != blank
+    assign schema_image = images['classic-medal-hero.jpg'] | image_url: width: 1200 | prepend: 'https:'
+  endif
+  for product in schema_collection.products limit: 50
+    if schema_image == blank and product.featured_image != blank
+      assign schema_image = product.featured_image | image_url: width: 1200 | prepend: 'https:'
+      break
+    endif
+  endfor
+-%}
+
 {%- if section.settings.schema_type == 'Product' -%}
 <script type="application/ld+json">
 {
@@ -491,6 +533,9 @@
   "@type": "Product",
   "name": {{ section.settings.schema_name | default: page.title | json }},
   "description": {{ page.metafields.global.description_tag | default: section.settings.subheading | strip_html | json }},
+  {%- if schema_image != blank %}
+  "image": {{ schema_image | json }},
+  {%- endif %}
   "brand": { "@type": "Brand", "name": "Meru Trophy" },
   "url": "{{ page_url }}"
   {%- if section.settings.schema_price_low != blank -%},
@@ -513,6 +558,23 @@
   "provider": { "@type": "Organization", "name": "Meru Trophy", "url": "{{ shop.url }}", "telephone": "+917892207252" },
   "areaServed": "IN",
   "url": "{{ page_url }}"
+}
+</script>
+{%- elsif section.settings.schema_type == 'Article' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ page.title | truncate: 110 | json }},
+  "description": {{ page.metafields.global.description_tag | default: section.settings.subheading | strip_html | json }},
+  {%- if schema_image != blank %}
+  "image": {{ schema_image | json }},
+  {%- endif %}
+  "datePublished": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "dateModified": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "author": { "@type": "Organization", "name": "Meru Trophy", "url": "{{ shop.url }}" },
+  "publisher": { "@type": "Organization", "name": "Meru Trophy", "url": "{{ shop.url }}" },
+  "mainEntityOfPage": "{{ page_url }}"
 }
 </script>
 {%- endif -%}
@@ -562,7 +624,7 @@
     { "type": "text", "id": "price_caption", "label": "Price caption" },
     { "type": "text", "id": "faq_heading", "label": "FAQ heading", "default": "Frequently asked questions" },
     { "type": "header", "content": "Structured data (JSON-LD)" },
-    { "type": "select", "id": "schema_type", "label": "Schema type", "options": [ {"value":"none","label":"None"}, {"value":"Product","label":"Product"}, {"value":"Service","label":"Service"} ], "default": "Product" },
+    { "type": "select", "id": "schema_type", "label": "Schema type", "options": [ {"value":"none","label":"None"}, {"value":"Product","label":"Product"}, {"value":"Service","label":"Service"}, {"value":"Article","label":"Article (guides)"} ], "default": "Product" },
     { "type": "text", "id": "schema_name", "label": "Schema name" },
     { "type": "text", "id": "schema_price_low", "label": "Schema low price (INR, number only)" },
     { "type": "text", "id": "schema_price_high", "label": "Schema high price (INR, number only)" },

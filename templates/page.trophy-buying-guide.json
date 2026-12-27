@@ -20,7 +20,7 @@
         "secondary_cta_url": "/collections/all",
         "breadcrumb_label": "trophy buying guide",
         "faq_heading": "Frequently asked questions",
-        "schema_type": "none",
+        "schema_type": "Article",
         "schema_name": "trophy buying guide",
         "color_scheme": "scheme-1"
       },

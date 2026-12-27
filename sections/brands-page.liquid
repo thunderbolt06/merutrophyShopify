@@ -315,7 +315,7 @@
     <header class="brands-hero">
       <span class="brands-hero__eyebrow">{{ section.settings.eyebrow | default: 'Trusted Across India' }}</span>
       <h1 class="brands-hero__title h0">
-        {{ section.settings.heading | default: 'Brands that choose <em>Meru Trophy</em>' }}
+        {{ section.settings.heading | default: 'Brands that choose <em>Meru Trophy</em>' | remove: '<h1>' | remove: '</h1>' }}
       </h1>
       <p class="brands-hero__sub">
         {{ section.settings.subheading | default: 'From Fortune 500 corporates to neighbourhood sports academies, we have crafted recognition for over 150 brands across India. Premium trophies, medals and awards delivered on time, every time.' }}
@@ -342,7 +342,7 @@
         <a href="{{ section.settings.cta_primary_link | default: '/collections/all' }}" class="button button--primary">
           {{ section.settings.cta_primary_label | default: 'Explore Trophies' }}
         </a>
-        <a href="{{ section.settings.cta_secondary_link | default: 'https://wa.me/917892207252?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote.' }}" class="button button--secondary">
+        <a href="{{ section.settings.cta_secondary_link | default: 'https://api.whatsapp.com/send/?phone=917892207252&text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote.' }}" class="button button--secondary">
           {{ section.settings.cta_secondary_label | default: 'Get a Custom Quote' }}
         </a>
       </div>
@@ -375,7 +375,7 @@
         <a href="{{ section.settings.bottom_cta_primary_link | default: '/collections/corporate-and-college-premium-trophies' }}" class="button button--primary">
           {{ section.settings.bottom_cta_primary_label | default: 'Browse Corporate Awards' }}
         </a>
-        <a href="{{ section.settings.bottom_cta_secondary_link | default: 'https://wa.me/917892207252' }}" class="button button--secondary" target="_blank" rel="noopener">
+        <a href="{{ section.settings.bottom_cta_secondary_link | default: 'https://api.whatsapp.com/send/?phone=917892207252' }}" class="button button--secondary" target="_blank" rel="noopener">
           {{ section.settings.bottom_cta_secondary_label | default: 'WhatsApp Us' }}
         </a>
       </div>
@@ -409,7 +409,7 @@
   "@type": "Organization",
   "name": "Meru Trophy",
   "url": "{{ shop.url }}",
-  "logo": "{{ 'logo.png' | asset_url }}",
+  "logo": "https://www.merutrophy.in/cdn/shop/files/Meru_New_Logo_1.jpg",
   "description": "Premium trophy, medal and corporate award manufacturer trusted by 150+ brands across India.",
   "address": {
     "@type": "PostalAddress",
@@ -625,7 +625,7 @@
       "type": "text",
       "id": "cta_secondary_link",
       "label": "Secondary CTA link",
-      "default": "https://wa.me/917892207252?text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote."
+      "default": "https://api.whatsapp.com/send/?phone=917892207252&text=Hi%20Meru%20Trophy%2C%20I%27d%20like%20a%20quote."
     },
     {
       "type": "header",
@@ -653,7 +653,7 @@
       "type": "text",
       "id": "bottom_cta_secondary_link",
       "label": "Secondary CTA link",
-      "default": "https://wa.me/917892207252"
+      "default": "https://api.whatsapp.com/send/?phone=917892207252"
     },
     {
       "type": "header",

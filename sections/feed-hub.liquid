@@ -88,7 +88,28 @@
       </div>
     {%- endif -%}
 
-    <div id="feed-hub-root" data-feed-src="{{ 'feeds-data.json' | asset_url }}"></div>
+    {%- comment -%}
+      Plain links to every guide so crawlers and visitors without JavaScript can reach them.
+      The script below replaces these with searchable cards from feeds-data.json.
+    {%- endcomment -%}
+    {%- assign hub_groups = 'Product ranges::crystal-trophies-india,acrylic-trophies-india,metal-trophies-india,fibre-trophies-india,wooden-trophies-mementos,custom-medals-india,cricket-trophies-india,corporate-trophies-awards,glass-trophies-india,shields-plaques-india,running-marathon-medals,school-sports-day-medals,badminton-trophies-india,football-trophies-india,chess-trophies-india,carrom-trophies-india,tennis-trophies-india,dance-competition-trophies,gold-silver-bronze-medals,custom-trophy-with-name,crystal-awards-corporate,memento-with-photo,trophies-for-it-companies,trophies-for-schools-colleges,trophies-for-sports-clubs,trophies-for-government-departments,trophies-for-ngos-trusts,nri-diaspora-event-trophies|Combo & bundle packs::cricket-tournament-trophy-combo,corporate-annual-awards-night-package,school-sports-day-awards-bundle,marathon-event-medals-package,college-fest-trophy-package,employee-recognition-awards-program,cricket-league-season-awards-kit,badminton-tournament-trophy-set,corporate-offsite-awards-kit,annual-day-school-awards-package,startup-hackathon-prize-kit,society-tournament-trophy-combo|Ordering & service::bulk-trophy-order-india,custom-trophy-design-process,trophy-engraving-services,logo-printing-on-trophies,fast-trophy-delivery-india,whatsapp-trophy-ordering,gst-invoice-corporate-trophy-orders,trophy-customization-options,last-minute-trophy-order,design-your-own-trophy-online,pan-india-trophy-delivery,order-trophies-online-india|Pricing & facts::trophy-price-list-india,ipl-trophy-price,cricket-world-cup-trophy-price,medal-price-bulk-india,trophy-under-500,medals-under-50,crystal-trophy-price-india,acrylic-trophy-price-india,corporate-award-price-india,gold-medal-price-india,custom-trophy-cost-india,big-trophy-price-india|Guides & information::icc-world-cup-trophy-price-facts,asia-cup-trophy-price,t20-world-cup-trophy-facts,momento-or-memento-spelling,types-of-trophies-guide,types-of-medals-guide,medal-sizes-guide,how-trophies-are-made,crystal-vs-acrylic-trophy,memento-design-ideas,wooden-memento-design-ideas,unique-memento-design-ideas,corporate-memento-ideas,retirement-memento-design-ideas,chief-guest-memento-ideas,appreciation-memento-ideas,trophy-buying-guide,memento-design-with-photo-ideas|Comparisons & reviews::best-trophy-manufacturers-india-2026,top-trophy-companies-bangalore,best-crystal-trophy-makers-india,best-corporate-award-companies-india,best-cricket-trophy-suppliers-india,best-medal-manufacturers-india,trophy-vs-medal-vs-memento,why-choose-meru-trophy|By occasion::retirement-gift-mementos,farewell-trophy-memento,anniversary-crystal-award,conference-speaker-memento,award-night-trophies,sports-day-awards-supplier,teacher-appreciation-awards,volunteer-recognition-awards,long-service-award-india,employee-of-the-month-award' | split: '|' -%}
+    <div id="feed-hub-root" data-feed-src="{{ 'feeds-data.json' | asset_url }}">
+      {%- for group in hub_groups -%}
+        {%- assign group_parts = group | split: '::' -%}
+        {%- assign group_handles = group_parts[1] | split: ',' -%}
+        <section class="feed-cat">
+          <div class="feed-cat__head"><h2 class="feed-cat__name">{{ group_parts[0] | escape }}</h2></div>
+          <div class="feed-cat__grid">
+            {%- for handle in group_handles -%}
+              {%- assign hub_page = pages[handle] -%}
+              {%- if hub_page.title != blank -%}
+                <a class="feed-card" href="{{ hub_page.url }}"><p class="feed-card__title">{{ hub_page.title | escape }}</p></a>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </section>
+      {%- endfor -%}
+    </div>
 
     {%- if section.settings.show_worldwide -%}
       <div class="feed-hub-world">
@@ -111,7 +132,7 @@
       <div class="feed-hub-cta">
         <h2>{{ section.settings.cta_heading | default: 'Can’t find your exact need?' }}</h2>
         <p>{{ section.settings.cta_text | default: 'Tell us the event, quantity and date on WhatsApp — we’ll send designs and a quote, usually within the hour.' }}</p>
-        <a class="feed-hub-cta__btn" href="https://wa.me/{{ wa_number }}" target="_blank" rel="noopener">
+        <a class="feed-hub-cta__btn" href="https://api.whatsapp.com/send/?phone={{ wa_number }}" target="_blank" rel="noopener">
           <svg viewBox="0 0 32 32" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.668 4.61 1.832 6.502L4 29l7.701-1.814A11.94 11.94 0 0016 27c6.627 0 12-5.373 12-12S22.627 3 16 3zm0 22a9.95 9.95 0 01-5.078-1.393l-.364-.217-4.573 1.077 1.099-4.461-.237-.376A9.953 9.953 0 016 15c0-5.514 4.486-10 10-10s10 4.486 10 10-4.486 10-10 10z"/></svg>
           Message us on WhatsApp
         </a>

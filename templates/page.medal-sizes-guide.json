@@ -20,7 +20,7 @@
         "secondary_cta_url": "/pages/medal-price-bulk-india",
         "breadcrumb_label": "medal sizes",
         "faq_heading": "Frequently asked questions",
-        "schema_type": "none",
+        "schema_type": "Article",
         "schema_name": "medal sizes",
         "color_scheme": "scheme-1"
       },

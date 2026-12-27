@@ -28,7 +28,7 @@
           "type": "button",
           "settings": {
             "button_label": "WhatsApp Now",
-            "button_link": "https://wa.me/+917892207252?text=Hi%2C%20I%27m%20interested%20in%20corporate%20gifting",
+            "button_link": "https://api.whatsapp.com/send/?phone=917892207252&text=Hi%2C%20I%27m%20interested%20in%20corporate%20gifting",
             "button_style_secondary": false,
             "button_label_2": "",
             "button_link_2": "",
@@ -603,7 +603,7 @@
           "settings": {
             "heading": "What is the minimum order quantity?",
             "icon": "question_mark",
-            "row_content": "<p>The minimum order quantity for corporate gifting items is <strong>50 pieces</strong> per product. For mixed gift kits, talk to us on <a href=\"https://wa.me/917892207252\" target=\"_blank\">WhatsApp +91 78922 07252</a>.</p>",
+            "row_content": "<p>The minimum order quantity for corporate gifting items is <strong>50 pieces</strong> per product. For mixed gift kits, talk to us on <a href=\"https://api.whatsapp.com/send/?phone=917892207252\" target=\"_blank\">WhatsApp +91 78922 07252</a>.</p>",
             "page": ""
           }
         },
@@ -686,7 +686,7 @@
           "type": "button",
           "settings": {
             "button_label": "WhatsApp Now",
-            "button_link": "https://wa.me/+917892207252?text=Hi%2C%20I%27m%20interested%20in%20corporate%20gifting",
+            "button_link": "https://api.whatsapp.com/send/?phone=917892207252&text=Hi%2C%20I%27m%20interested%20in%20corporate%20gifting",
             "button_style_secondary": false,
             "button_label_2": "",
             "button_link_2": "",

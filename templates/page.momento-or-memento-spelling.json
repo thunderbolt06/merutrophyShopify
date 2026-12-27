@@ -11,7 +11,7 @@
         "secondary_cta_url": "/collections/all",
         "breadcrumb_label": "Momento or Memento",
         "faq_heading": "Momento vs memento — FAQs",
-        "schema_type": "none",
+        "schema_type": "Article",
         "color_scheme": "scheme-1"
       },
       "blocks": {
