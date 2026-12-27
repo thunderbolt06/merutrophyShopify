@@ -29,8 +29,12 @@
         if request.page_type == 'product'
           assign seo_description = 'Buy ' | append: product.title
           if product.type != blank
-            assign seo_type_label = product.type | replace: '-', ' '
-            assign seo_description = seo_description | append: ' (' | append: seo_type_label | append: ')'
+            assign seo_type_label = product.type | replace: '-', ' ' | replace: 'Momento', 'Memento'
+            assign seo_type_check = seo_type_label | downcase | replace: 'fibre', 'fiber'
+            assign seo_title_check = product.title | downcase | replace: 'fibre', 'fiber'
+            unless seo_title_check contains seo_type_check
+              assign seo_description = seo_description | append: ' (' | append: seo_type_label | append: ')'
+            endunless
           endif
           assign seo_description = seo_description | append: ' from Meru Trophy, Bangalore. Custom engraving and logo printing, bulk order pricing, 2 day delivery in Bengaluru and shipping across India.'
         elsif request.page_type == 'page'
