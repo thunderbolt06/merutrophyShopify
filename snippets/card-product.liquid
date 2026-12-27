@@ -510,7 +510,7 @@
                       </div>
                       <div class="quick-add-modal__content-info--bulk-details large-up-hide">
                        */ <a href="{{ card_product.url }}" class="full-unstyled-link"> /*
-                         <a href="/collections/{{ product.collections.first.handle }}/products/{{ product.handle }}">
+                         <a href="{{ card_product.url }}">
                           <h3>{{ card_product.title | escape }}</h3>
                         </a>
                         {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}

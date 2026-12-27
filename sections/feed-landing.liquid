@@ -526,6 +526,13 @@
   endfor
 -%}
 
+{%- if schema_image == blank and page.handle contains 'acrylic' -%}
+  {%- assign schema_product = all_products['gold-star-acrylic-achievement-trophy-211'] -%}
+  {%- if schema_product.featured_image != blank -%}
+    {%- assign schema_image = schema_product.featured_image | image_url: width: 1200 | prepend: 'https:' -%}
+  {%- endif -%}
+{%- endif -%}
+
 {%- if section.settings.schema_type == 'Product' -%}
 <script type="application/ld+json">
 {
