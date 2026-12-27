@@ -13,7 +13,7 @@
         "txt": {
           "type": "text",
           "settings": {
-            "text": "Corporate gifts, festive hampers, artisanal mementos and customised gifts — from a design-led craft and gifting studio working with 4,000+ artisan families across 25+ Indian states.",
+            "text": "Corporate gifts, festive hampers and customised gifts from a design-led craft and gifting studio working with 4,000+ artisan families across 25+ Indian states.",
             "text_style": "subtitle"
           }
         },
@@ -64,16 +64,6 @@
             "link": "/pages/corporate"
           }
         },
-        "c2": {
-          "type": "column",
-          "settings": {
-            "image": "shopify://shop_images/MG-KLG-002.png",
-            "title": "Artisanal Mementos",
-            "text": "<p>Bidri metal inlay, Kalaagaan metal craft, wooden and wall art — handcrafted by artisan families across 150+ traditional Indian craft forms. Sold per piece, ready to frame or gift.</p>",
-            "link_label": "Explore Artisanal Mementos",
-            "link": "/pages/artisanal"
-          }
-        },
         "c3": {
           "type": "column",
           "settings": {
@@ -95,13 +85,13 @@
           }
         }
       },
-      "block_order": ["c1", "c2", "c3", "c4"],
+      "block_order": ["c1", "c3", "c4"],
       "settings": {
-        "title": "Four ways to <em>gift with Meru</em>",
+        "title": "Three ways to <em>gift with Meru</em>",
         "heading_size": "h1",
         "image_width": "full",
         "image_ratio": "square",
-        "columns_desktop": 4,
+        "columns_desktop": 3,
         "column_alignment": "left",
         "background_style": "primary",
         "button_label": "",

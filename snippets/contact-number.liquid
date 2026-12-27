@@ -16,8 +16,8 @@
 {%- endcomment -%}
 
 {%- liquid
-  assign mt_gift_pages = 'gifting,festive-hampers,artisanal' | split: ','
-  assign mt_gift_collections = 'corporate-gifting,artisanal-mementos' | split: ','
+  assign mt_gift_pages = 'gifting,festive-hampers' | split: ','
+  assign mt_gift_collections = 'corporate-gifting' | split: ','
 
   assign mt_item = item | default: product
   assign mt_gift = false
