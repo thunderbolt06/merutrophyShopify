@@ -577,8 +577,8 @@
   {%- if schema_image != blank %}
   "image": {{ schema_image | json }},
   {%- endif %}
-  "datePublished": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
-  "dateModified": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "datePublished": {{ page.published_at | date: '%Y-%m-%d' | json }},
+  "dateModified": {{ page.published_at | date: '%Y-%m-%d' | json }},
   "author": { "@type": "Organization", "name": "Meru Trophy", "url": "{{ shop.url }}" },
   "publisher": { "@type": "Organization", "name": "Meru Trophy", "url": "{{ shop.url }}" },
   "mainEntityOfPage": "{{ page_url }}"
