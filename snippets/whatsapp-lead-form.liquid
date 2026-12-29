@@ -131,6 +131,15 @@
       } catch (e) {}
     }
 
+    // ChatGPT ads conversion "WhatsApp enquiry". Sends no form details; skips bots that fill the hidden field.
+    function trackAdLead() {
+      try {
+        if (!window.oaiq || (form.querySelector('[name=website]') || {}).value) return;
+        var id = 'lead_' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2));
+        window.oaiq('measure', 'lead_created', { type: 'customer_action' }, { event_id: id });
+      } catch (e) {}
+    }
+
     function pageLine() {
       return 'Page: ' + window.location.origin + window.location.pathname;
     }
@@ -203,6 +212,7 @@
       if (window.gtag) {
         window.gtag('event', 'whatsapp_form_submit', { event_category: 'whatsapp', event_label: c.source || window.location.pathname, quantity: parseInt(qty, 10) || 0, time_in_hand: time || 'not given' });
       }
+      trackAdLead();
       close();
       // No 'noopener' feature here: with it window.open always returns null and the
       // fallback would also navigate this tab away.
