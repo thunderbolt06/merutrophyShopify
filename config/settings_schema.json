@@ -1441,7 +1441,7 @@
         "id": "min_order_value",
         "label": "Minimum order value (Rs.)",
         "info": "Below this, the cart asks for more items and checkout is disabled. Set 0 to turn it off.",
-        "default": 1000
+        "default": 2000
       },
       {
         "type": "checkbox",

@@ -9,9 +9,9 @@
   const config = window.mtPrinting;
   if (!config) return;
 
-  const MAX_LOGO_BYTES = 15 * 1024 * 1024;
-  const LOGO_TYPES = /\.(png|jpe?g|webp|svg|pdf|ai|eps|cdr|psd)$/i;
-  const SEND_LATER = 'Will send on WhatsApp';
+  // Saved on the order and shown at checkout. The WhatsApp button after payment looks for this name:
+  // see wa-lead/merutrophy-leads/extensions/whatsapp-order/src/message.js.
+  const MATTER = { 'Printing matter': 'Send on WhatsApp after ordering' };
   const GENERIC_ERROR = 'Something went wrong. Please try again, or message us on WhatsApp.';
 
   const isPrinting = (item) => item.variant_id === config.base || item.variant_id === config.piece;
@@ -109,8 +109,7 @@
     if (focused && focused !== document.activeElement) focused.focus({ preventScroll: true });
   }
 
-  // Replaces the whole panel only when printing was added, edited or removed. Otherwise just the price
-  // line changes, so a half-filled form is left alone.
+  // Replaces the whole panel when printing was added or removed. Otherwise just the price line changes.
   async function renderPanel(force, markup) {
     if (!markup) {
       const id = encodeURIComponent(panel().dataset.id);
@@ -142,73 +141,19 @@
     if (box) box.setAttribute('aria-busy', busy);
   }
 
-  function toggleForm(open) {
-    const form = root().querySelector('[data-printing-form]');
-    form.hidden = !open;
-    root()
-      .querySelectorAll('[data-printing-toggle]')
-      .forEach((button) => {
-        button.setAttribute('aria-expanded', open);
-        button.hidden = open;
-      });
-    if (open) form.elements.text.focus({ preventScroll: true });
-  }
-
-  function formOpen() {
-    const form = root() && root().querySelector('[data-printing-form]');
-    return form && !form.hidden ? form : null;
-  }
-
-  function checkLogo(file) {
-    if (!LOGO_TYPES.test(file.name)) return 'Please choose a PNG, JPG, SVG, PDF, AI or CDR file.';
-    if (file.size > MAX_LOGO_BYTES) return 'This file is over 15 MB. Tick the box below and send it on WhatsApp instead.';
-    if (!file.size) return 'This file looks empty. Please choose another one.';
-    return '';
-  }
-
-  async function save(form) {
-    const text = form.elements.text.value.trim();
-    const details = form.elements.details.value.trim();
-    const input = form.elements.logo;
-    const file = input.files[0];
-    const later = form.elements.later.checked;
-
-    if (file && !later) {
-      const problem = checkLogo(file);
-      if (problem) return showError(problem);
-    }
-    if (!text && !file && !input.dataset.saved && !later) {
-      showError('Add the name or text to print, or a logo.');
-      form.elements.text.focus();
-      return;
-    }
+  async function addPrinting() {
     showError('');
     setBusy(true);
-
-    const body = new FormData();
-    body.append('id', config.base);
-    body.append('quantity', '1');
-    if (text) body.append('properties[Name or text]', text);
-    if (later) body.append('properties[Logo]', SEND_LATER);
-    else if (file) body.append('properties[Logo]', file, file.name);
-    else if (input.dataset.saved) body.append('properties[Logo]', input.dataset.saved);
-    if (details) body.append('properties[Other details]', details);
-
     try {
-      // No Content-Type header: the browser has to set the multipart boundary for the logo.
-      const added = await request(`${routes.cart_add_url}.js`, { method: 'POST', body });
+      const added = await postJson(`${routes.cart_add_url}.js`, { id: config.base, quantity: 1, properties: MATTER });
       await sync({ keepKey: added.key, forcePanel: true });
-      if (window.gtag) window.gtag('event', 'add_printing', { event_category: 'cart', has_logo: Boolean(file || later) });
-      const edit = root().querySelector('[data-printing-toggle]');
-      if (edit) edit.focus({ preventScroll: true });
+      if (window.gtag) window.gtag('event', 'add_printing', { event_category: 'cart' });
+      const remove = root().querySelector('[data-printing-remove]');
+      if (remove) remove.focus({ preventScroll: true });
     } catch (error) {
       console.error('Printing:', error);
       setBusy(false);
-      showError(
-        error.status === 413
-          ? 'This file is too large. Tick the box to send it on WhatsApp instead.'
-          : GENERIC_ERROR
-      );
+      showError(GENERIC_ERROR);
       sync().catch(() => {});
     }
   }
@@ -217,7 +162,7 @@
     setBusy(true);
     try {
       await sync({ remove: true, forcePanel: true });
-      const add = root().querySelector('[data-printing-toggle]');
+      const add = root().querySelector('[data-printing-add]');
       if (add) add.focus({ preventScroll: true });
     } catch (error) {
       console.error('Printing:', error);
@@ -228,52 +173,15 @@
 
   document.addEventListener('click', (event) => {
     if (!root() || !root().contains(event.target)) return;
-    if (event.target.closest('[data-printing-toggle]')) toggleForm(true);
-    else if (event.target.closest('[data-printing-cancel]')) {
-      root().querySelector('[data-printing-form]').reset();
-      updateFileName();
-      showError('');
-      toggleForm(false);
-      root().querySelector('[data-printing-toggle]').focus({ preventScroll: true });
-    } else if (event.target.closest('[data-printing-remove]')) removePrinting();
-  });
-
-  function updateFileName() {
-    const input = root().querySelector('[name="logo"]');
-    const label = root().querySelector('[data-printing-file-name]');
-    if (!label.dataset.empty) label.dataset.empty = label.textContent.trim();
-    label.textContent = input.files[0] ? input.files[0].name : label.dataset.empty;
-  }
-
-  document.addEventListener('change', (event) => {
-    if (!root() || !root().contains(event.target)) return;
-    if (event.target.name === 'logo') {
-      updateFileName();
-      const file = event.target.files[0];
-      if (file) root().querySelector('[name="later"]').checked = false;
-      showError(file ? checkLogo(file) : '');
-    }
+    if (event.target.closest('[data-printing-add]')) addPrinting();
+    else if (event.target.closest('[data-printing-remove]')) removePrinting();
   });
 
   document.addEventListener(
     'submit',
     (event) => {
       const form = event.target;
-      if (form.matches('[data-printing-form]')) {
-        event.preventDefault();
-        save(form);
-        return;
-      }
       if (!event.submitter || event.submitter.name !== 'checkout') return;
-
-      // Printing was started but not saved. Ask, rather than charge for it or drop it silently.
-      const open = formOpen();
-      if (open) {
-        event.preventDefault();
-        showError('Save your printing details first, or tap Cancel to go on without them.');
-        open.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        return;
-      }
       if (!config.active) return;
 
       event.preventDefault();
