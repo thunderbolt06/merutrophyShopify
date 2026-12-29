@@ -738,6 +738,17 @@ function gtag_report_conversion(url) {
       .cart__whatsapp-button:active:not([disabled]) { transform: scale(0.98); }
       .cart__whatsapp-button[disabled] { opacity: 0.5; cursor: not-allowed; }
       .cart__whatsapp-button svg { flex-shrink: 0; }
+      .min-order__message {
+        margin: 12px 0;
+        padding: 10px 14px;
+        border: 1px solid rgba(var(--color-foreground), 0.2);
+        border-radius: 6px;
+        background: rgba(var(--color-foreground), 0.05);
+        text-align: left;
+        line-height: 1.4;
+      }
+      .min-order-note { margin: 10px 0 0; text-align: center; }
+      .cart__dynamic-checkout-buttons[hidden] { display: none !important; }
     </style>
     <script>
       (function () {

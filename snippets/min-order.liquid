@@ -1,0 +1,43 @@
+{% comment %}
+  Minimum online order value. Amount: Theme settings > Cart > Minimum order value (0 = off).
+  This guides shoppers only. Checkout itself is enforced by a checkout rule app.
+
+  Accepts:
+  - output: 'message' (default) renders the notice and the marker cart.js / cart-notification.js read,
+            'blocked' prints "yes" when the cart is below the minimum (compare with contains: render adds whitespace),
+            'product' renders the product page note for products that can fall below the minimum,
+            'express' prints "yes" when "Buy it now" is safe for the product (it skips the cart).
+  - product: {Object} needed for 'product' and 'express'.
+{% endcomment %}
+{%- liquid
+  assign mo_min = settings.min_order_value | default: 0 | times: 100
+  if cart.currency.iso_code != shop.currency
+    assign mo_min = 0
+  endif
+  assign mo_short = mo_min | minus: cart.total_price
+  assign mo_blocked = false
+  if mo_min > 0 and cart.item_count > 0 and mo_short > 0
+    assign mo_blocked = true
+  endif
+-%}
+{%- case output -%}
+  {%- when 'blocked' -%}
+    {%- if mo_blocked -%}yes{%- endif -%}
+  {%- when 'express' -%}
+    {%- if mo_min == 0 or product.price_min >= mo_min -%}yes{%- endif -%}
+  {%- when 'product' -%}
+    {%- if mo_min > 0 and product.price_min < mo_min -%}
+      <p class="min-order-note caption-large">
+        Minimum online order: {{ mo_min | money_without_trailing_zeros }}. You can mix different products.
+      </p>
+    {%- endif -%}
+  {%- else -%}
+    <div class="min-order" data-min-order-blocked="{{ mo_blocked }}">
+      {%- if mo_blocked -%}
+        <p class="min-order__message">
+          <strong>Add {{ mo_short | money_without_trailing_zeros }} more to check out.</strong>
+          Our minimum online order is {{ mo_min | money_without_trailing_zeros }}.
+        </p>
+      {%- endif -%}
+    </div>
+{%- endcase -%}

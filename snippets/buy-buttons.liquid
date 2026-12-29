@@ -23,6 +23,10 @@
         assign show_dynamic_checkout = true
       endif
     -%}
+    {%- capture mo_express -%}{%- render 'min-order', output: 'express', product: product -%}{%- endcapture -%}
+    {%- unless mo_express contains 'yes' -%}
+      {%- assign show_dynamic_checkout = false -%}
+    {%- endunless -%}
 
     <product-form
       class="product-form"
@@ -133,6 +137,7 @@
             {{ form | payment_button }}
           {%- endif -%}
         </div>
+        {% render 'min-order', output: 'product', product: product %}
       {%- endform -%}
     </product-form>
   {%- else -%}

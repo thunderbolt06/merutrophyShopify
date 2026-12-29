@@ -63,6 +63,8 @@
                   <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
                 </div>
 
+                {% render 'min-order' %}
+
                 <small class="tax-note caption-large rte">
                   {%- if cart.duties_included and cart.taxes_included -%}
                     {%- if shop.shipping_policy.body == blank -%}
@@ -104,13 +106,14 @@
                 </small>
               </div>
             {%- else -%}
+              {%- capture mo_blocked -%}{%- render 'min-order', output: 'blocked' -%}{%- endcapture -%}
               <div class="cart__ctas" {{ block.shopify_attributes }}>
                 <button
                   type="submit"
                   id="checkout"
                   class="cart__checkout-button button"
                   name="checkout"
-                  {% if cart == empty %}
+                  {% if cart == empty or mo_blocked contains 'yes' %}
                     disabled
                   {% endif %}
                   form="cart"
@@ -121,7 +124,10 @@
               </div>
 
               {%- if additional_checkout_buttons -%}
-                <div class="cart__dynamic-checkout-buttons additional-checkout-buttons">
+                <div
+                  class="cart__dynamic-checkout-buttons additional-checkout-buttons"
+                  {% if mo_blocked contains 'yes' %}hidden{% endif %}
+                >
                   {{ content_for_additional_checkout_buttons }}
                 </div>
               {%- endif -%}

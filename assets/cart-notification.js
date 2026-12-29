@@ -42,9 +42,16 @@ class CartNotification extends HTMLElement {
         section.selector
       );
     });
+    this.updateMinOrderState();
 
     if (this.header) this.header.reveal();
     this.open();
+  }
+
+  updateMinOrderState() {
+    const minOrder = this.querySelector('[data-min-order-blocked]');
+    const checkout = this.querySelector('[name="checkout"]');
+    if (minOrder && checkout) checkout.disabled = minOrder.dataset.minOrderBlocked === 'true';
   }
 
   getSectionsToRender() {
@@ -55,6 +62,9 @@ class CartNotification extends HTMLElement {
       },
       {
         id: 'cart-notification-button',
+      },
+      {
+        id: 'cart-notification-min-order',
       },
       {
         id: 'cart-icon-bubble',

@@ -184,6 +184,7 @@ class CartItems extends HTMLElement {
             section.selector
           );
         });
+        this.updateMinOrderState();
         const updatedValue = parsedState.items[line - 1] ? parsedState.items[line - 1].quantity : undefined;
         let message = '';
         if (items.length === parsedState.items.length && updatedValue !== parseInt(quantityElement.value)) {
@@ -217,6 +218,18 @@ class CartItems extends HTMLElement {
       .finally(() => {
         this.disableLoading(line);
       });
+  }
+
+  // The checkout buttons sit outside the re-rendered area, so sync them with the minimum order notice.
+  updateMinOrderState() {
+    const footer = document.getElementById('main-cart-footer');
+    const minOrder = footer && footer.querySelector('[data-min-order-blocked]');
+    if (!minOrder) return;
+    const blocked = minOrder.dataset.minOrderBlocked === 'true';
+    const checkout = footer.querySelector('#checkout');
+    const express = footer.querySelector('.cart__dynamic-checkout-buttons');
+    if (checkout) checkout.disabled = blocked;
+    if (express) express.hidden = blocked;
   }
 
   updateLiveRegions(line, message) {

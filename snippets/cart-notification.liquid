@@ -35,6 +35,8 @@
         </button>
       </div>
       <div id="cart-notification-product" class="cart-notification-product"></div>
+      <div id="cart-notification-min-order">{% render 'min-order' %}</div>
+      {%- capture mo_blocked -%}{%- render 'min-order', output: 'blocked' -%}{%- endcapture -%}
       <div class="cart-notification__links">
         <a
           href="{{ routes.cart_url }}"
@@ -44,7 +46,13 @@
           {{- 'general.cart.view_empty_cart' | t -}}
         </a>
         <form action="{{ routes.cart_url }}" method="post" id="cart-notification-form">
-          <button class="button button--primary button--full-width" name="checkout">
+          <button
+            class="button button--primary button--full-width"
+            name="checkout"
+            {% if mo_blocked contains 'yes' %}
+              disabled
+            {% endif %}
+          >
             {{ 'sections.cart.checkout' | t }}
           </button>
         </form>
