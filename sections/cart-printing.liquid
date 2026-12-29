@@ -1,0 +1,201 @@
+{%- comment -%}
+  "Add printing" panel on the cart page. See snippets/printing.liquid for how the charges work.
+  It sits outside the cart form and the areas cart.js re-renders, so typed text and the chosen
+  logo survive quantity changes.
+{%- endcomment -%}
+{%- liquid
+  assign pr_product = all_products['printing-charge']
+  assign pr_base = pr_product.variants | where: 'sku', 'PRINT-BASE' | first
+  assign pr_piece = pr_product.variants | where: 'sku', 'PRINT-PIECE' | first
+
+  capture pr_pieces
+    render 'printing', output: 'pieces'
+  endcapture
+  assign pr_pieces = pr_pieces | strip | plus: 0
+
+  assign pr_line = nil
+  for item in cart.items
+    if item.product.handle == 'printing-charge' and item.sku == 'PRINT-BASE'
+      assign pr_line = item
+      break
+    endif
+  endfor
+
+  assign pr_text = ''
+  assign pr_logo = ''
+  assign pr_details = ''
+  for property in pr_line.properties
+    case property.first
+      when 'Name or text'
+        assign pr_text = property.last
+      when 'Logo'
+        assign pr_logo = property.last
+      when 'Other details'
+        assign pr_details = property.last
+    endcase
+  endfor
+
+  assign pr_later = false
+  if pr_logo != blank
+    unless pr_logo contains '/uploads/'
+      assign pr_later = true
+      assign pr_logo = ''
+    endunless
+  endif
+
+  assign pr_state = 'none'
+  if pr_base and pr_piece and pr_pieces > 0
+    assign pr_state = 'off'
+    if pr_line
+      assign pr_state = 'on'
+    endif
+  endif
+
+  assign pr_piece_total = pr_piece.price | times: pr_pieces
+  assign pr_total = pr_base.price | plus: pr_piece_total
+-%}
+
+<style>
+  .cart-printing { padding: 2.4rem 0; }
+  .cart-printing:has([data-state='none']) { padding: 0; }
+  .cart-printing__panel { border: 1px solid rgba(var(--color-foreground), 0.2); border-radius: 8px; padding: 2rem; }
+  .cart-printing__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.2rem 2rem; }
+  .cart-printing__intro { flex: 1 1 26rem; min-width: 0; }
+  .cart-printing__title { margin: 0; font-size: 1.8rem; line-height: 1.3; }
+  .cart-printing p { margin: 0.4rem 0 0; font-size: 1.4rem; line-height: 1.5; letter-spacing: 0; }
+  .cart-printing__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.6rem; }
+  .cart-printing .button { min-height: 4.4rem; }
+  .cart-printing__link { min-height: 4.4rem; padding: 0; border: 0; background: none; color: rgb(var(--color-foreground)); font: inherit; font-size: 1.4rem; text-decoration: underline; text-underline-offset: 0.3rem; cursor: pointer; }
+  .cart-printing__form { display: grid; gap: 1.6rem; margin-top: 2rem; }
+  .cart-printing__form[hidden], .cart-printing [hidden] { display: none !important; }
+  .cart-printing__field { display: grid; gap: 0.6rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .cart-printing__label { padding: 0; font-size: 1.4rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+  .cart-printing__label span { font-weight: 400; }
+  .cart-printing__hint { font-size: 1.3rem; line-height: 1.4; letter-spacing: 0; }
+  .cart-printing textarea { width: 100%; box-sizing: border-box; min-height: 8.8rem; padding: 1.2rem; border: 1px solid rgba(var(--color-foreground), 0.45); border-radius: 6px; background: rgb(var(--color-background)); color: rgb(var(--color-foreground)); font: inherit; font-size: 1.6rem; line-height: 1.4; letter-spacing: 0; resize: vertical; }
+  .cart-printing textarea:focus-visible, .cart-printing__file:focus-within, .cart-printing__link:focus-visible { outline: 2px solid rgb(var(--color-foreground)); outline-offset: 2px; box-shadow: none; }
+  .cart-printing__file { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; padding: 1.2rem; border: 1px dashed rgba(var(--color-foreground), 0.45); border-radius: 6px; cursor: pointer; }
+  .cart-printing__file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .cart-printing__file-button { padding: 0.6rem 1.4rem; border: 1px solid rgb(var(--color-foreground)); border-radius: 4px; font-size: 1.4rem; white-space: nowrap; }
+  .cart-printing__file-name { min-width: 0; font-size: 1.4rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .cart-printing__check { display: flex; align-items: center; gap: 1rem; min-height: 4.4rem; font-size: 1.4rem; line-height: 1.4; letter-spacing: 0; cursor: pointer; }
+  .cart-printing__check input { flex: none; width: 2rem; height: 2rem; margin: 0; accent-color: rgb(var(--color-foreground)); }
+  .cart-printing p.cart-printing__error { margin: 0; padding: 1rem 1.2rem; border-radius: 6px; background: #fdecea; color: #8c1d18; }
+  .cart-printing__panel[aria-busy='true'] { opacity: 0.6; pointer-events: none; }
+  @media screen and (min-width: 990px) {
+    .cart-printing__form { grid-template-columns: 1fr 1fr; }
+    .cart-printing__wide { grid-column: 1 / -1; }
+  }
+  @media screen and (max-width: 749px) {
+    .cart-item--printing .cart-item__media { width: 10.2rem; }
+    .cart-printing__panel { padding: 1.6rem; }
+    .cart-printing__actions .button { width: 100%; }
+  }
+</style>
+
+<div class="cart-printing gradient color-{{ section.settings.color_scheme }}" id="cart-printing" data-id="{{ section.id }}">
+  <div class="page-width">
+    <div data-printing-root data-state="{{ pr_state }}">
+      {%- unless pr_state == 'none' -%}
+        <div class="cart-printing__panel">
+          <div class="cart-printing__head">
+            <div class="cart-printing__intro">
+              <h2 class="cart-printing__title">
+                {%- if pr_state == 'on' -%}Printing added{%- else -%}Add printing{%- endif -%}
+              </h2>
+              {%- if pr_state == 'off' -%}
+                <p>Your name, text or logo on every piece in this cart.</p>
+              {%- endif -%}
+              <p data-printing-cost>
+                {{ pr_base.price | money_without_trailing_zeros }} base charge +
+                {{ pr_piece.price | money_without_trailing_zeros }} × {{ pr_pieces }}
+                {% if pr_pieces == 1 %}piece{% else %}pieces{% endif %} =
+                <strong>{{ pr_total | money_without_trailing_zeros }}</strong>
+              </p>
+            </div>
+            <div class="cart-printing__actions" data-printing-actions>
+              {%- if pr_state == 'on' -%}
+                <button type="button" class="cart-printing__link" data-printing-toggle aria-expanded="false" aria-controls="cart-printing-form">
+                  Edit details
+                </button>
+                <button type="button" class="cart-printing__link" data-printing-remove>Remove printing</button>
+              {%- else -%}
+                <button type="button" class="button button--secondary" data-printing-toggle aria-expanded="false" aria-controls="cart-printing-form">
+                  Add printing
+                </button>
+              {%- endif -%}
+            </div>
+          </div>
+
+          <form class="cart-printing__form" id="cart-printing-form" data-printing-form novalidate hidden>
+            <div class="cart-printing__field">
+              <label class="cart-printing__label" for="printing-text">Name or text to print</label>
+              <textarea id="printing-text" name="text" maxlength="10000" rows="4" aria-describedby="printing-text-hint">{{ pr_text | escape }}</textarea>
+              <span class="cart-printing__hint" id="printing-text-hint">Different names on each piece? Put one per line.</span>
+            </div>
+
+            <div class="cart-printing__field">
+              <label class="cart-printing__label" for="printing-details">Other details <span>(optional)</span></label>
+              <textarea id="printing-details" name="details" maxlength="1000" rows="4" aria-describedby="printing-details-hint">{{ pr_details | escape }}</textarea>
+              <span class="cart-printing__hint" id="printing-details-hint">Event name, date, position, colour, or when you need it.</span>
+            </div>
+
+            <div class="cart-printing__field cart-printing__wide">
+              <span class="cart-printing__label" id="printing-logo-label">Logo <span>(optional)</span></span>
+              <div class="cart-printing__file" data-printing-file>
+                <input
+                  type="file"
+                  name="logo"
+                  accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,.eps,.cdr,.psd"
+                  aria-labelledby="printing-logo-label printing-logo-name"
+                  data-saved="{{ pr_logo | escape }}"
+                >
+                <span class="cart-printing__file-button" aria-hidden="true">Choose file</span>
+                <span class="cart-printing__file-name" id="printing-logo-name" data-printing-file-name>
+                  {%- if pr_logo != blank -%}
+                    Logo uploaded. Choose a file to replace it.
+                  {%- else -%}
+                    PNG, JPG, SVG, PDF, AI or CDR, up to 15 MB
+                  {%- endif -%}
+                </span>
+              </div>
+              <label class="cart-printing__check">
+                <input type="checkbox" name="later" {% if pr_later %}checked{% endif %}>
+                I will send my logo on WhatsApp after payment
+              </label>
+            </div>
+
+            <p class="cart-printing__error cart-printing__wide" role="alert" data-printing-error hidden></p>
+
+            <div class="cart-printing__actions cart-printing__wide">
+              <button type="submit" class="button button--secondary">
+                {%- if pr_state == 'on' -%}Save details{%- else -%}Add printing to order{%- endif -%}
+              </button>
+              <button type="button" class="cart-printing__link" data-printing-cancel>Cancel</button>
+            </div>
+          </form>
+        </div>
+      {%- endunless -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart printing",
+  "tag": "section",
+  "class": "cart-printing-section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Prices come from the unlisted product \"Printing\" (SKU PRINT-BASE and PRINT-PIECE). Set that product to Draft to switch printing off."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

@@ -1,1 +1,3 @@
-{{ 'general.cart.view' | t: count: cart.item_count }}
+{%- capture mt_pieces -%}{%- render 'printing', output: 'pieces' -%}{%- endcapture -%}
+{%- assign mt_pieces = mt_pieces | strip | plus: 0 -%}
+{{ 'general.cart.view' | t: count: mt_pieces }}

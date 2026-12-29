@@ -1,0 +1,46 @@
+{% comment %}
+  Paid printing (name, text or logo), added from the cart page.
+
+  Charges are the two variants of the unlisted product "printing-charge":
+    SKU PRINT-BASE   once per order
+    SKU PRINT-PIECE  once for every piece in the cart
+  Change the prices on that product in Shopify admin. Set it to Draft to switch printing off.
+  assets/cart-printing.js keeps the per-piece quantity equal to the pieces in the cart.
+
+  Accepts:
+  - output: 'pieces' prints the number of real pieces in the cart, without the printing lines,
+            'active' prints "yes" when printing is in the cart,
+            'script' loads the config and script (once, from layout/theme.liquid).
+  Render adds whitespace, so strip captured numbers and compare flags with contains.
+{% endcomment %}
+{%- liquid
+  assign pr_pieces = 0
+  assign pr_active = false
+  for item in cart.items
+    if item.product.handle == 'printing-charge'
+      if item.sku == 'PRINT-BASE'
+        assign pr_active = true
+      endif
+    else
+      assign pr_pieces = pr_pieces | plus: item.quantity
+    endif
+  endfor
+-%}
+{%- case output -%}
+  {%- when 'pieces' -%}
+    {{- pr_pieces -}}
+  {%- when 'active' -%}
+    {%- if pr_active -%}yes{%- endif -%}
+  {%- when 'script' -%}
+    {%- liquid
+      assign pr_product = all_products['printing-charge']
+      assign pr_base = pr_product.variants | where: 'sku', 'PRINT-BASE' | first
+      assign pr_piece = pr_product.variants | where: 'sku', 'PRINT-PIECE' | first
+    -%}
+    {%- if pr_base and pr_piece -%}
+      <script>
+        window.mtPrinting = { base: {{ pr_base.id }}, piece: {{ pr_piece.id }}, active: {{ pr_active }} };
+      </script>
+      <script src="{{ 'cart-printing.js' | asset_url }}" defer="defer"></script>
+    {%- endif -%}
+{%- endcase -%}

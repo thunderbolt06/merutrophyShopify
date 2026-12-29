@@ -79,7 +79,13 @@
 
               <tbody>
                 {%- for item in cart.items -%}
-                  <tr class="cart-item" id="CartItem-{{ item.index | plus: 1 }}">
+                  {%- liquid
+                    assign is_printing = false
+                    if item.product.handle == 'printing-charge'
+                      assign is_printing = true
+                    endif
+                  -%}
+                  <tr class="cart-item{% if is_printing %} cart-item--printing{% endif %}" id="CartItem-{{ item.index | plus: 1 }}">
                     <td class="cart-item__media">
                       {% if item.image %}
                         {% comment %} Leave empty space due to a:empty CSS display: none rule {% endcomment %}
@@ -102,7 +108,11 @@
                         <p class="caption-with-letter-spacing">{{ item.product.vendor }}</p>
                       {%- endif -%}
 
-                      <a href="{{ item.url }}" class="cart-item__name h4 break">{{ item.product.title | escape }}</a>
+                      {%- if is_printing -%}
+                        <span class="cart-item__name h4 break">{{ item.product.title | escape }}</span>
+                      {%- else -%}
+                        <a href="{{ item.url }}" class="cart-item__name h4 break">{{ item.product.title | escape }}</a>
+                      {%- endif -%}
 
                       {%- if item.original_price != item.final_price -%}
                         <div class="cart-item__discounted-prices">
@@ -149,7 +159,7 @@
                                 <dd>
                                   {%- if property.last contains '/uploads/' -%}
                                     <a href="{{ property.last }}" class="link" target="_blank">
-                                      {{ property.last | split: '/' | last }}
+                                      {% if is_printing %}View file{% else %}{{ property.last | split: '/' | last }}{% endif %}
                                     </a>
                                   {%- else -%}
                                     {{ property.last }}
@@ -226,6 +236,30 @@
                         assign has_vol_pricing = true
                       endif
                     -%}
+                    {%- if is_printing -%}
+                    {%- comment -%} assets/cart-printing.js sets this quantity. The hidden input keeps updates[] in line order. {%- endcomment -%}
+                    <td class="cart-item__quantity">
+                      <div class="cart-item__quantity-wrapper">
+                        <span>× {{ item.quantity }}</span>
+                        <input type="hidden" name="updates[]" value="{{ item.quantity }}" id="Quantity-{{ item.index | plus: 1 }}">
+                        {%- if item.sku == 'PRINT-BASE' -%}
+                          <cart-remove-button
+                            id="Remove-{{ item.index | plus: 1 }}"
+                            data-index="{{ item.index | plus: 1 }}"
+                          >
+                            <a href="{{ item.url_to_remove }}" class="button button--tertiary" aria-label="Remove printing">
+                              <span class="svg-wrapper">
+                                {{- 'icon-remove.svg' | inline_asset_content -}}
+                              </span>
+                            </a>
+                          </cart-remove-button>
+                        {%- endif -%}
+                      </div>
+                      <div class="cart-item__error" id="Line-item-error-{{ item.index | plus: 1 }}" role="alert">
+                        <small class="cart-item__error-text"></small>
+                      </div>
+                    </td>
+                    {%- else -%}
                     <td class="cart-item__quantity{% if has_qty_rules or has_vol_pricing %} cart-item__quantity--info{% endif %}">
                       <quantity-popover>
                         <div class="cart-item__quantity-wrapper quantity-popover-wrapper">
@@ -388,6 +422,7 @@
                         </div>
                       </quantity-popover>
                     </td>
+                    {%- endif -%}
 
                     <td class="cart-item__totals right small-hide">
                       {%- render 'loading-spinner' -%}

@@ -33,7 +33,8 @@ Placed: {{ order.created_at | date: '%d %b %Y, %I:%M %p' }}
 Items:
 {% for line_item in order.line_items %}{{ forloop.index }}. {{ line_item.product.title }}{% if line_item.variant.title and line_item.variant.title != 'Default Title' %} ({{ line_item.variant.title }}){% endif %}
    Qty {{ line_item.quantity }} × ₹{{ line_item.price | money_without_currency }} = ₹{{ line_item.line_price | money_without_currency }}
-{% endfor %}
+{% for property in line_item.properties %}{% assign property_first_char = property.first | slice: 0 %}{% if property.last != blank and property_first_char != '_' %}   {{ property.first }}: {{ property.last }}
+{% endif %}{% endfor %}{% endfor %}
 Subtotal: ₹{{ order.subtotal_price | money_without_currency }}
 {% if order.shipping_price > 0 %}Shipping: ₹{{ order.shipping_price | money_without_currency }}
 {% endif %}{% if order.tax_price > 0 %}Tax: ₹{{ order.tax_price | money_without_currency }}
