@@ -219,4 +219,9 @@ cart-items {
     display: flex;
     gap: 1rem;
   }
+
+  /* Keeps it level with the Check out button beside it */
+  .cart__ctas > .cart__whatsapp-button {
+    margin-top: 0;
+  }
 }

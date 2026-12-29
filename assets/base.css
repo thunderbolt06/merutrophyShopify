@@ -1275,6 +1275,18 @@ button.shopify-payment-button__button--unbranded {
   --border-opacity: var(--buttons-border-opacity);
 }
 
+/* Checkout buttons use the brand gold: in the dark color scheme the normal
+   button color is the same as the background. */
+.button[name='checkout'] {
+  --color-button: 245, 180, 0;
+  --color-button-text: 18, 18, 18;
+  font-weight: 700;
+}
+
+.button[name='checkout']:not([disabled]):hover {
+  --color-button: 255, 200, 40;
+}
+
 .button:focus-visible,
 .button:focus,
 .button.focused,
